@@ -137,6 +137,22 @@ body {
 .footer p { color: var(--text-dim); font-size: 0.85rem; }
 
 /* Mobile */
+/* Floating Contact */
+.float-contact {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  display: flex; flex-direction: column; gap: 12px; align-items: flex-end;
+}
+.float-btn {
+  display: flex; align-items: center; gap: 10px; padding: 12px 20px;
+  border-radius: 50px; color: #fff; font-weight: 600; font-size: 0.9rem;
+  text-decoration: none; box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  transition: transform .15s, box-shadow .15s;
+}
+.float-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(0,0,0,0.6); }
+.float-wa { background: #25D366; }
+.float-discord { background: #5865F2; }
+.float-icon { font-size: 1.3rem; line-height: 1; }
+
 @media (max-width: 768px) {
   .nav { display: none; }
   .mobile-toggle { display: flex; }
