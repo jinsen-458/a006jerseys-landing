@@ -111,8 +111,10 @@ body {
   padding: 28px; background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.stars { color: #f59e0b; font-size: 1rem; margin-bottom: 10px; }
-.feedback-card p { color: var(--text); margin-bottom: 12px; font-style: italic; }
+.feedback-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+.stars { color: #f59e0b; font-size: 1rem; }
+.feedback-card p { color: var(--text); font-style: italic; }
 .buyer { color: var(--text-dim); font-size: 0.85rem; }
 
 /* FAQ */
