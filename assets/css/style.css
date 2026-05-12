@@ -106,16 +106,21 @@ body {
 .feature p { color: var(--text-dim); font-size: 0.9rem; }
 
 /* Feedback */
-.feedback-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.feedback-scroll { overflow: hidden; position: relative; }
+.feedback-track { display: flex; gap: 20px; transition: transform .5s ease; }
 .feedback-card {
-  padding: 28px; background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius);
+  flex: 0 0 360px; padding: 28px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius);
 }
 .feedback-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
 .stars { color: #f59e0b; font-size: 1rem; }
+.half-star { font-size: 0.85rem; color: #f59e0b; }
 .feedback-card p { color: var(--text); font-style: italic; }
 .buyer { color: var(--text-dim); font-size: 0.85rem; }
+.scroll-dots { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+.scroll-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); border: none; cursor: pointer; transition: background .2s; }
+.scroll-dot.active { background: var(--accent); width: 24px; border-radius: 4px; }
 
 /* FAQ */
 .faq-grid { display: grid; gap: 12px; max-width: 780px; }
@@ -163,5 +168,6 @@ body {
   .hero-stats { gap: 20px; }
   .product-grid { grid-template-columns: 1fr; }
   .features-grid { grid-template-columns: 1fr; }
-  .feedback-grid { grid-template-columns: 1fr; }
+  .feedback-track { }
+  .feedback-card { flex: 0 0 280px; }
 }
