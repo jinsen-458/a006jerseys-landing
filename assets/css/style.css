@@ -107,7 +107,7 @@ body {
 
 /* Feedback */
 .feedback-scroll { overflow: hidden; position: relative; }
-.feedback-track { display: flex; gap: 20px; transition: transform .5s ease; }
+.feedback-track { display: flex; flex-wrap: nowrap; gap: 20px; transition: transform .5s ease; }
 .feedback-card {
   flex: 0 0 360px; padding: 28px; background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius);
