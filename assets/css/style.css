@@ -91,8 +91,14 @@ body {
   transition: border-color .15s, transform .15s;
 }
 .product-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-.card-img { height: 180px; background: var(--surface); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.card-img img { width: 100%; height: 100%; object-fit: cover; }
+.card-img { height: 240px; background: var(--surface); position: relative; overflow: hidden; }
+.card-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.card-img::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 60px; background: linear-gradient(transparent, var(--bg));
+  pointer-events: none;
+}
+.card-img { border-radius: var(--radius) var(--radius) 0 0; }
 .card-body { padding: 20px; }
 .card-body h3 { color: #fff; font-size: 1.1rem; margin-bottom: 6px; }
 .card-body p { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 12px; }
