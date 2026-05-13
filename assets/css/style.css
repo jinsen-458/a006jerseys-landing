@@ -150,13 +150,15 @@ body {
   color: #fff; text-decoration: none; transition: all .2s;
 }
 .social-item:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(34,197,94,0.1); }
-.social-item svg { width: 22px; height: 22px; fill: var(--text-dim); transition: fill .2s; }
 .social-item:hover svg { fill: var(--accent); }
-.social-item span { font-size: 0.9rem; }
+.social-item:hover span { color: var(--accent); }
+.social-item svg { width: 22px; height: 22px; fill: var(--text-dim); transition: fill .2s; }
+.social-item span { font-size: 0.9rem; transition: color .2s; }
 
-@media (max-width: 600px) {
-  .social-grid { gap: 10px; }
-  .social-item { padding: 10px 16px; }
+@media (max-width: 768px) {
+  .social-grid { flex-wrap: nowrap; justify-content: flex-start; gap: 12px; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .social-grid::-webkit-scrollbar { display: none; }
+  .social-item { flex-shrink: 0; }
 }
 
 /* CTA / Contact */
