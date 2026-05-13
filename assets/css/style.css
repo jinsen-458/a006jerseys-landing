@@ -201,7 +201,7 @@ body {
 .float-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(0,0,0,0.6); }
 .float-wa { background: #25D366; }
 .float-discord { background: #5865F2; }
-.float-icon { font-size: 1.3rem; line-height: 1; }
+.float-svg { width: 22px; height: 22px; flex-shrink: 0; }
 
 @media (max-width: 768px) {
   .nav { display: none; }
