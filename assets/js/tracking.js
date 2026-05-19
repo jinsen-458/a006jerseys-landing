@@ -29,7 +29,7 @@ document.addEventListener('click', function(e) {
     });
 
     // CAPI
-    fetch('https://mute-sun-1695.wjl-299.workers.dev/capi', {
+    fetch('https://mute-sun-1695.wjl-299.workers.dev', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
