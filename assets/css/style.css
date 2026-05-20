@@ -188,6 +188,8 @@ body {
 /* Footer */
 .footer { padding: 32px 0; text-align: center; border-top: 1px solid var(--border); }
 .footer p { color: var(--text-dim); font-size: 0.85rem; }
+.footer a { color: var(--text-dim); text-decoration: underline; }
+.footer a:hover { color: var(--accent); }
 
 /* Floating Contact */
 .float-contact {
