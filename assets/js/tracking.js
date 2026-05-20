@@ -1,4 +1,4 @@
-// A006 Jerseys — Meta Pixel + CAPI Dual Tracking (Contact event only)
+// A006 Jerseys — Meta Pixel + CAPI Dual Tracking (ViewContent event only)
 // Pixel base code already loaded in <head>
 
 function generateEventId() {
@@ -39,7 +39,7 @@ function trackContact(channel) {
   var fbc = (document.cookie.match(/_fbc=([^;]+)/) || [])[1];
 
   // Browser Pixel
-  fbq('track', 'Contact', {
+  fbq('track', 'ViewContent', {
     content_name: channel + '_float',
     content_category: 'chat'
   }, {
@@ -54,7 +54,7 @@ function trackContact(channel) {
   };
 
   var payload = JSON.stringify({
-    event_name: 'Contact',
+    event_name: 'ViewContent',
     event_id: eventId,
     event_time: eventTime,
     action_source: 'website',
