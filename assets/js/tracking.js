@@ -60,7 +60,8 @@ function trackContact(channel) {
     action_source: 'website',
     event_source_url: window.location.href,
     custom_data: {
-      channel: channel
+      content_name: channel + '_float',
+      content_category: 'chat'
     },
     user_data: userData
   });
