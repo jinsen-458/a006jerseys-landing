@@ -23,21 +23,27 @@ document.addEventListener('click', function(e) {
     eventID: eventId
   });
 
-  // CAPI (fire-and-forget, don't block navigation)
-  fetch('https://mute-sun-1695.wjl-299.workers.dev', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      event_name: 'Lead',
-      event_id: eventId,
-      event_time: Math.floor(Date.now() / 1000),
-      action_source: 'website',
-      event_source_url: window.location.href,
-      user_data: {
-        fbp: fbp,
-        fbc: fbc,
-        client_user_agent: navigator.userAgent
-      }
-    })
-  }).catch(function() {});
+  // CAPI via Beacon (survives navigation)
+  var payload = JSON.stringify({
+    event_name: 'Lead',
+    event_id: eventId,
+    event_time: Math.floor(Date.now() / 1000),
+    action_source: 'website',
+    event_source_url: window.location.href,
+    user_data: {
+      fbp: fbp,
+      fbc: fbc,
+      client_user_agent: navigator.userAgent
+    }
+  });
+
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon('https://mute-sun-1695.wjl-299.workers.dev', payload);
+  } else {
+    fetch('https://mute-sun-1695.wjl-299.workers.dev', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload
+    }).catch(function() {});
+  }
 });
