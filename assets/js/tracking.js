@@ -1,6 +1,10 @@
 // A006 Jerseys — FB Pixel + CAPI Dual Tracking (Lead event only)
 // Pixel base code already loaded in <head>, here only WhatsApp handler
 
+function generateEventId() {
+  return 'evt_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+}
+
 function getCookie(name) {
   var match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
   return match ? match[2] : null;
@@ -12,14 +16,12 @@ document.addEventListener('click', function(e) {
 
   e.preventDefault();
 
-  var eventId = 'event_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+  var eventId = generateEventId();
   var fbp = getCookie('_fbp') || '';
   var fbc = getCookie('_fbc') || '';
 
   // Browser Pixel
-  fbq('track', 'Lead', {
-    content_name: 'WhatsApp Click'
-  }, {
+  fbq('track', 'Lead', {}, {
     eventID: eventId
   });
 
