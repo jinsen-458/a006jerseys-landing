@@ -33,7 +33,7 @@ body {
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .logo {
   font-size: 1.25rem; font-weight: 700; color: #fff; text-decoration: none;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.5px; white-space: nowrap; padding-left: 4px;
 }
 .logo span { color: var(--accent); }
 .nav { display: flex; gap: 24px; align-items: center; }
@@ -243,6 +243,8 @@ body {
     scrollbar-width: none;
     padding-bottom: 4px;
     padding-right: 20px;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   }
   .product-grid::-webkit-scrollbar { display: none; }
   .product-card {
@@ -259,6 +261,16 @@ body {
   .info-item span       { font-size: 0.95rem; }
   .stat span            { font-size: 1rem; }
   .buyer                { font-size: 0.9rem; }
+
+  /* Font-weight boost for readability in scaled dark mode */
+  .card-link,
+  .notice-lock,
+  .feature-card p,
+  .card-body p,
+  .buyer,
+  .contact-text       { font-weight: 500; }
+  .card-link           { font-weight: 600; }
+  .notice-lock         { font-weight: 600; }
 }
 
 /* =============================================== */
@@ -272,7 +284,7 @@ body {
   right: 0;
   z-index: 9999;
   padding: 10px 16px;
-  padding-bottom: calc(10px + env(safe-area-inset-bottom, 12px));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
   background: rgba(10, 10, 10, 0.95);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
