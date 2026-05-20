@@ -10,6 +10,16 @@ function getCookie(name) {
   return match ? match[2] : null;
 }
 
+// Capture fbclid from URL on first visit
+(function() {
+  var url = new URL(window.location.href);
+  var fbclid = url.searchParams.get('fbclid');
+  if (fbclid && !getCookie('_fbc')) {
+    var fbc = 'fb.1.' + Date.now() + '.' + fbclid;
+    document.cookie = '_fbc=' + encodeURIComponent(fbc) + ';path=/;max-age=7776000';
+  }
+})();
+
 document.addEventListener('click', function(e) {
   var link = e.target.closest('a[href*="wa.me"]');
   if (!link) return;
