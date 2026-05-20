@@ -219,6 +219,7 @@ body {
     overflow-x: auto;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    padding-bottom: 90px;         /* clear the sticky bottom bar */
   }
   .page-scale {
     transform: scale(calc(100vw / 1100));
@@ -229,6 +230,23 @@ body {
   .mobile-toggle { display: flex; }
 
   .float-contact { display: none; }
+}
+
+/* Un-scale product cards on narrow screens — horizontal swipe */
+@media (max-width: 768px) {
+  .product-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .product-grid::-webkit-scrollbar { display: none; }
+  .product-card {
+    flex: 0 0 280px;
+  }
 }
 
 /* =============================================== */
@@ -244,11 +262,12 @@ body {
   padding: 10px 16px;
   padding-bottom: calc(10px + env(safe-area-inset-bottom, 12px));
   background: rgba(10, 10, 10, 0.95);
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6);
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
 .mobile-bar-btn {
@@ -257,7 +276,7 @@ body {
   justify-content: center;
   gap: 10px;
   padding: 14px 0;
-  border-radius: 12px;
+  border-radius: 8px;
   color: #fff;
   font-weight: 700;
   font-size: 0.95rem;
