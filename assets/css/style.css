@@ -219,7 +219,7 @@ body {
     overflow-x: auto;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 90px;         /* clear the sticky bottom bar */
+    padding-bottom: 120px;         /* clear the sticky bottom bar */
   }
   .page-scale {
     transform: scale(calc(100vw / 1100));
@@ -242,11 +242,23 @@ body {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding-bottom: 4px;
+    padding-right: 20px;
   }
   .product-grid::-webkit-scrollbar { display: none; }
   .product-card {
     flex: 0 0 280px;
   }
+
+  /* Minimum readable font sizes inside scaled container */
+  .hero-content p       { font-size: 1.5rem; }
+  .section > .container > p,
+  .subtitle             { font-size: 1.35rem; }
+  .feature-card p,
+  .card-body p          { font-size: 0.95rem; }
+  .contact-text,
+  .info-item span       { font-size: 0.95rem; }
+  .stat span            { font-size: 1rem; }
+  .buyer                { font-size: 0.9rem; }
 }
 
 /* =============================================== */
