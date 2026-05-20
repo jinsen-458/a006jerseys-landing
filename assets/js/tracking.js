@@ -14,8 +14,6 @@ document.addEventListener('click', function(e) {
   var link = e.target.closest('a[href*="wa.me"]');
   if (!link) return;
 
-  e.preventDefault();
-
   var eventId = generateEventId();
   var fbp = getCookie('_fbp') || '';
   var fbc = getCookie('_fbc') || '';
@@ -25,7 +23,7 @@ document.addEventListener('click', function(e) {
     eventID: eventId
   });
 
-  // CAPI
+  // CAPI (fire-and-forget, don't block navigation)
   fetch('https://mute-sun-1695.wjl-299.workers.dev', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -42,9 +40,4 @@ document.addEventListener('click', function(e) {
       }
     })
   }).catch(function() {});
-
-  // Open WhatsApp
-  setTimeout(function() {
-    window.open(link.href, '_blank');
-  }, 150);
 });
