@@ -1,8 +1,8 @@
-// A006 Jerseys — FB Pixel + CAPI Dual Tracking (Lead event only)
-// Pixel base code already loaded in <head>, here only WhatsApp handler
+// A006 Jerseys — Meta Pixel + CAPI Dual Tracking (Contact event only)
+// Pixel base code already loaded in <head>
 
 function generateEventId() {
-  return 'evt_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  return 'evt_' + crypto.randomUUID();
 }
 
 function setCookie(name, value, days) {
@@ -10,7 +10,6 @@ function setCookie(name, value, days) {
   document.cookie = name + '=' + encodeURIComponent(value) + ';path=/;max-age=' + maxAge + ';SameSite=Lax';
 }
 
-// Ensure _fbp always exists (FB Pixel sets it, but race condition possible on first visit)
 function getOrCreateFbp() {
   var match = document.cookie.match(/_fbp=([^;]+)/);
   if (match) return match[1];
@@ -19,7 +18,7 @@ function getOrCreateFbp() {
   return fbp;
 }
 
-// Capture fbclid from URL on first visit → _fbc cookie (90 days)
+// Capture fbclid from URL → _fbc cookie (90 days)
 (function() {
   var match = document.cookie.match(/_fbc=([^;]+)/);
   if (match) return;
@@ -32,33 +31,37 @@ function getOrCreateFbp() {
   } catch (e) {}
 })();
 
-document.addEventListener('click', function(e) {
-  var link = e.target.closest('a[href*="wa.me"]');
-  if (!link) return;
-
+// Shared handler
+function trackContact(channel) {
   var eventId = generateEventId();
   var eventTime = Math.floor(Date.now() / 1000);
   var fbp = getOrCreateFbp();
   var fbc = (document.cookie.match(/_fbc=([^;]+)/) || [])[1];
 
   // Browser Pixel
-  fbq('track', 'Lead', {}, {
+  fbq('track', 'Contact', {
+    content_name: channel + '_float',
+    content_category: 'chat'
+  }, {
     eventID: eventId
   });
 
-  // CAPI via Beacon (survives navigation)
+  // CAPI
   var userData = {
     fbp: fbp,
-    fbc: fbc,                             // undefined if missing, stripped by JSON.stringify
+    fbc: fbc,
     client_user_agent: navigator.userAgent
   };
 
   var payload = JSON.stringify({
-    event_name: 'Lead',
+    event_name: 'Contact',
     event_id: eventId,
     event_time: eventTime,
     action_source: 'website',
     event_source_url: window.location.href,
+    custom_data: {
+      channel: channel
+    },
     user_data: userData
   });
 
@@ -72,4 +75,18 @@ document.addEventListener('click', function(e) {
       body: payload
     }).catch(function() {});
   }
+}
+
+// WhatsApp — contact event
+document.addEventListener('click', function(e) {
+  var link = e.target.closest('a[href*="wa.me"]');
+  if (!link) return;
+  trackContact('whatsapp');
+});
+
+// Discord — contact event
+document.addEventListener('click', function(e) {
+  var link = e.target.closest('a[href*="discord.gg"]');
+  if (!link) return;
+  trackContact('discord');
 });
