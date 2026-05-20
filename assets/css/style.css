@@ -228,8 +228,48 @@ body {
   .nav { display: none; }
   .mobile-toggle { display: flex; }
 
-  .float-contact { bottom: 16px; right: 16px; gap: 10px; }
-  .float-btn { padding: 14px; border-radius: 50%; width: 52px; height: 52px; justify-content: center; }
-  .float-btn span:not(.float-svg) { display: none; }
-  .float-svg { width: 24px; height: 24px; margin: 0; }
+  .float-contact { display: none; }
+}
+
+/* =============================================== */
+/* MOBILE STICKY BOTTOM BAR                        */
+/* =============================================== */
+.mobile-bar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  padding: 10px 16px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 12px));
+  background: rgba(10, 10, 10, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mobile-bar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: transform .15s;
+}
+.mobile-bar-btn:active { transform: scale(0.97); }
+
+.mobile-bar-wa     { background: var(--wa); }
+.mobile-bar-discord { background: var(--discord); }
+.mobile-bar-icon   { width: 22px; height: 22px; flex-shrink: 0; }
+
+@media (max-width: 768px) {
+  .mobile-bar { display: grid; }
 }
