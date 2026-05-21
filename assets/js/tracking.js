@@ -1,211 +1,270 @@
-// A006 Jerseys — Advanced FB Pixel + CAPI
-// Stay tracking, scroll depth, quality score, redirect detection, tiered events
+// ============================================================
+// A006 Jerseys — Frontend Pixel + CAPI  v2
+// ============================================================
 
 (function () {
-  var CONFIG = {
-    dedup_window_ms: 30 * 60 * 1000,    // 30-min dedup per event+channel
-    redirect_confirm_ms: 2000,          // detect redirect within 2s
-    engaged_visit_seconds: 10,          // short visit → ViewContent
-    engaged_scroll_pct: 50              // 50% scroll → EngagedView
-  };
+  var PIXEL_ID = '1796761468352078';
+  var CAPI_URL = 'https://mute-sun-1695.wjl-299.workers.dev';
+  var DEDUP_WINDOW = 30 * 60 * 1000;
 
-  // Cookie helpers
-  function setCookie(name, value, days) {
-    var maxAge = days * 86400;
-    document.cookie = name + '=' + encodeURIComponent(value) + ';path=/;max-age=' + maxAge + ';SameSite=Lax';
+  // ── fbq 安全代理（防止像素未加载时报错）────────────────────
+  function safeTrack(method, name, params, opts) {
+    if (typeof fbq !== 'function') return;
+    try { fbq(method, name, params || {}, opts || {}); } catch (e) {}
   }
 
+  // ============================================================
+  // Cookie Helpers
+  // ============================================================
+  function setCookie(name, val, days) {
+    document.cookie = name + '=' + encodeURIComponent(val)
+      + ';path=/;max-age=' + (days * 86400) + ';SameSite=Lax';
+  }
+
+  function getCookie(name) {
+    var m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return m ? decodeURIComponent(m[2]) : null;
+  }
+
+  // fbp：格式 fb.1.<unix_ms>.<纯数字随机>  ← 修复：随机部分改为纯数字
   function getOrCreateFbp() {
-    var match = document.cookie.match(/_fbp=([^;]+)/);
-    if (match) return match[1];
-    var fbp = 'fb.1.' + Date.now() + '.' + Math.random().toString(36).substr(2, 9);
+    var v = getCookie('_fbp');
+    if (v) return v;
+    var fbp = 'fb.1.' + Date.now() + '.' + Math.floor(Math.random() * 1e10);
     setCookie('_fbp', fbp, 365);
     return fbp;
   }
 
-  // fbclid capture
-  (function() {
-    var match = document.cookie.match(/_fbc=([^;]+)/);
-    if (match) return;
+  // fbc：从 URL fbclid 参数写入
+  (function () {
+    if (getCookie('_fbc')) return;
     try {
-      var url = new URL(window.location.href);
-      var fbclid = url.searchParams.get('fbclid');
+      var fbclid = new URL(window.location.href).searchParams.get('fbclid');
       if (fbclid) setCookie('_fbc', 'fb.1.' + Date.now() + '.' + fbclid, 90);
     } catch (e) {}
   })();
 
-  // Generate unique event_id
-  function genEventId() {
+  // ============================================================
+  // Event ID 生成
+  // ============================================================
+  function genEid() {
     return 'ev_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
   }
 
-  // sessionStorage dedup
-  function canFire(eventName, channel) {
-    var key = 'fb_fired_' + eventName + '_' + (channel || '');
-    var last = sessionStorage.getItem(key);
-    if (!last) return true;
-    return (Date.now() - parseInt(last, 10)) > CONFIG.dedup_window_ms;
+  // ============================================================
+  // Pixel Fire（标准事件 / 自定义事件分开）
+  // ============================================================
+  function firePixel(eventName, params, eventId, isCustom) {
+    var opts = eventId ? { eventID: eventId } : {};
+    safeTrack(isCustom ? 'trackCustom' : 'track', eventName, params || {}, opts);
   }
 
-  function markFired(eventName, channel) {
-    var key = 'fb_fired_' + eventName + '_' + (channel || '');
-    sessionStorage.setItem(key, Date.now().toString());
+  // ============================================================
+  // CAPI Fire
+  // 修复：sendBeacon 用 Blob 设 Content-Type application/json
+  // ============================================================
+  function fireCAPI(eventName, eventId, customData) {
+    var fbp = getOrCreateFbp();
+    var fbc = getCookie('_fbc');
+
+    var userData = { fbp: fbp, client_user_agent: navigator.userAgent };
+    if (fbc) userData.fbc = fbc;
+
+    var payload = JSON.stringify({
+      event_name:       eventName,
+      event_id:         eventId,
+      event_time:       Math.floor(Date.now() / 1000),
+      action_source:    'website',
+      event_source_url: window.location.href,
+      user_data:        userData,
+      custom_data:      customData || undefined
+    });
+
+    var blob = new Blob([payload], { type: 'application/json' }); // ← 修复点①
+
+    if (navigator.sendBeacon && navigator.sendBeacon(CAPI_URL, blob)) return;
+
+    // sendBeacon 失败时 fallback fetch
+    fetch(CAPI_URL, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: payload
+    }).catch(function () {});
   }
 
-  // Quality score 0–3
-  window._stay_sec = 0;
+  // ============================================================
+  // Dual Fire（像素 + CAPI 同一 event_id）
+  // ============================================================
+  function trackDual(eventName, pixelParams, capiExtra, isCustom) {
+    var eid = genEid();
+    firePixel(eventName, pixelParams, eid, isCustom || false);
+    fireCAPI(eventName, eid, capiExtra);
+  }
+
+  // ============================================================
+  // Session Dedup（sessionStorage，标签页级别）
+  // ============================================================
+  function canFire(key) {
+    var last = sessionStorage.getItem('fb_' + key);
+    return !last || (Date.now() - parseInt(last, 10)) > DEDUP_WINDOW;
+  }
+  function markFired(key) {
+    sessionStorage.setItem('fb_' + key, Date.now().toString());
+  }
+
+  // ============================================================
+  // Session ID（页面级唯一，用于 Webhook 对接）
+  // ============================================================
+  window._sid = window._sid
+    || ('sid_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9));
+
+  // 把 fbp + fbc + tier 存到 Worker KV，供 Webhook 日后使用
+  function saveSession(tier) {
+    try {
+      var blob = new Blob([JSON.stringify({
+        session_id:       window._sid,
+        fbp:              getOrCreateFbp(),
+        fbc:              getCookie('_fbc'),
+        tier:             tier,
+        event_source_url: window.location.href
+      })], { type: 'application/json' });
+      navigator.sendBeacon(CAPI_URL + '/session', blob);
+    } catch (e) {}
+  }
+
+  // WA 链接注入 SID（预填消息带标记，Webhook 日后反查）
+  function injectSid(href) {
+    try {
+      var u = new URL(href);
+      if (!u.hostname.includes('wa.me') && !u.hostname.includes('whatsapp')) return href;
+      var txt = (u.searchParams.get('text') || '').trim();
+      u.searchParams.set('text', txt + (txt ? ' ' : '') + '[SID:' + window._sid + ']');
+      return u.toString();
+    } catch (e) { return href; }
+  }
+
+  // ============================================================
+  // 行为质量追踪
+  // ============================================================
+  window._stay_sec   = 0;
   window._max_scroll = 0;
   window._click_count = 0;
-
-  function getQualityScore() {
-    var s = 0;
-    if (window._stay_sec >= CONFIG.engaged_visit_seconds) s++;
-    if (window._max_scroll >= CONFIG.engaged_scroll_pct) s++;
-    if (window._click_count > 1) s++;
-    return s;
-  }
-
-  // Stay timer
   var _t0 = Date.now();
-  setInterval(function() {
+
+  setInterval(function () {
     window._stay_sec = Math.floor((Date.now() - _t0) / 1000);
   }, 1000);
 
-  // Scroll depth
-  window.addEventListener('scroll', function() {
-    var h = document.documentElement;
-    var pct = Math.round(h.scrollTop / (h.scrollHeight - h.clientHeight) * 100);
+  // 滚动深度：修复① 使用 window.scrollY（移动端兼容）
+  window.addEventListener('scroll', function () {
+    var scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    if (scrollable <= 0) return;
+    var pct = Math.min(100, Math.round(window.scrollY / scrollable * 100)); // ← 修复点⑥
     if (pct > window._max_scroll) window._max_scroll = pct;
 
-    if (pct >= CONFIG.engaged_scroll_pct && !window._scroll_fired) {
+    if (pct >= 50 && !window._scroll_fired) {
       window._scroll_fired = true;
-      var eid = genEventId();
-      fbq('trackCustom', 'EngagedView', {
-        scroll_depth: pct,
-        quality_score: getQualityScore(),
-        event_id: eid
-      });
+      // 修复②：EngagedView 双发（像素用 trackCustom）
+      trackDual('EngagedView',
+        { scroll_depth: pct, quality_score: qualityScore() },
+        { scroll_depth: pct, quality_score: qualityScore() },
+        true  // isCustom = true ← 修复点④
+      );
     }
   }, { passive: true });
 
-  // 10s stay → ViewContent
-  setTimeout(function() {
-    if (canFire('ViewContent', 'timed')) {
-      fbq('track', 'ViewContent', {
-        content_name: 'Jersey Landing Page',
-        quality_score: getQualityScore(),
-        event_id: genEventId()
-      });
-      markFired('ViewContent', 'timed');
-    }
-  }, CONFIG.engaged_visit_seconds * 1000);
+  // 停留 10 秒：ViewContent 双发
+  setTimeout(function () {
+    if (!canFire('timed_view')) return;
+    // 修复③：ViewContent 也走 trackDual
+    trackDual('ViewContent',
+      { content_name: 'Jersey Landing Page', quality_score: qualityScore() },
+      { content_name: 'Jersey_Landing', quality_score: qualityScore() }
+    );
+    markFired('timed_view');
+  }, 10000);
 
-  // Determine link channel
-  function getLinkChannel(href) {
-    if (!href) return null;
-    var h = href.toLowerCase();
-    if (h.indexOf('wa.me') !== -1 || h.indexOf('whatsapp') !== -1) return 'whatsapp';
-    if (h.indexOf('discord') !== -1) return 'discord';
-    return null;
+  function qualityScore() {
+    var s = 0;
+    if (window._stay_sec   >= 10) s++;
+    if (window._max_scroll >= 50) s++;
+    if (window._click_count > 1)  s++;   // 注意：先读 score 再 ++，见点击处理
+    return s;
   }
 
-  // Core: click handler
-  document.addEventListener('click', function(e) {
+  // ============================================================
+  // 点击处理
+  // ============================================================
+  document.addEventListener('click', function (e) {
     var el = e.target.closest('a[href], [data-href]');
     if (!el) return;
 
-    var href = el.getAttribute('href') || el.getAttribute('data-href') || '';
-    var channel = getLinkChannel(href);
+    var href    = el.getAttribute('href') || el.getAttribute('data-href') || '';
+    var channel = href.indexOf('wa.me') > -1 || href.indexOf('whatsapp') > -1
+                    ? 'whatsapp'
+                    : href.indexOf('discord') > -1 ? 'discord' : null;
     if (!channel) return;
 
-    var tier = el.getAttribute('data-tier') || 'retail';
-    var quality = getQualityScore();
-    window._click_count++;
+    var tier    = el.getAttribute('data-tier') || 'retail';
+    var quality = qualityScore(); // ← 修复点⑧：先取 score
+    window._click_count++;        // ← 再 ++，不影响本次 score
 
-    // Step 1: InitiateCheckout on click (intent)
-    if (canFire('InitiateCheckout', channel + tier)) {
-      fbq('track', 'InitiateCheckout', {
-        content_category: tier,
-        content_name: channel,
-        quality_score: quality,
-        custom_label: quality >= 2 ? 'high_intent' : 'low_intent',
-        event_id: genEventId()
-      });
-      markFired('InitiateCheckout', channel + tier);
+    // ── 存 Session（Webhook 日后用）──────────────────────────
+    saveSession(tier);
+
+    // ── WA 链接注入 SID ──────────────────────────────────────
+    if (channel === 'whatsapp') {
+      var newHref = injectSid(href);
+      if (newHref !== href) el.setAttribute('href', newHref);
     }
 
-    // Step 2: Detect actual redirect via visibilitychange
+    // ── InitiateCheckout 双发（意图信号）── 修复点③
+    if (canFire('intent_' + channel + tier)) {
+      trackDual('InitiateCheckout',
+        { content_category: tier, content_name: channel,
+          quality_score: quality,
+          custom_label: quality >= 2 ? 'high_intent' : 'low_intent' },
+        { content_category: tier, content_name: channel + '_' + tier,
+          quality_score: quality }
+      );
+      markFired('intent_' + channel + tier);
+    }
+
+    // ── 跳转检测：visibilitychange ───────────────────────────
     var jumped = false;
-    function onVisChange() {
-      if (document.hidden) jumped = true;
-    }
-    document.addEventListener('visibilitychange', onVisChange, { once: true });
+    function onVis() { if (document.hidden) jumped = true; }
+    document.addEventListener('visibilitychange', onVis, { once: true });
 
-    setTimeout(function() {
-      document.removeEventListener('visibilitychange', onVisChange);
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', onVis);
 
       if (!jumped) {
-        // Redirect failed
-        fbq('trackCustom', 'RedirectFailed', {
-          channel: channel,
-          tier: tier,
-          event_id: genEventId()
-        });
+        // 跳转失败：只打像素，用 trackCustom ← 修复点④
+        firePixel('RedirectFailed',
+          { channel: channel, tier: tier },
+          genEid(),
+          true
+        );
         return;
       }
 
-      // Redirect success → tiered conversion
-      var ev = (tier === 'wholesale') ? 'Lead' : 'Contact';
-      var val = (tier === 'wholesale') ? 50 : 10;
+      // ── 跳转成功：Lead / Contact 双发 ────────────────────
+      var ev  = tier === 'wholesale' ? 'Lead' : 'Contact';
+      var val = tier === 'wholesale' ? 50 : 10;
+      var key = ev + '_' + channel + tier;
 
-      if (canFire(ev, channel + tier)) {
-        var eventId = genEventId();
-        var eventTime = Math.floor(Date.now() / 1000);
-        var fbp = getOrCreateFbp();
-        var fbc = (document.cookie.match(/_fbc=([^;]+)/) || [])[1];
+      if (!canFire(key)) return;
 
-        fbq('track', ev, {
-          content_category: tier,
-          content_name: channel,
-          quality_score: quality,
-          value: val,
-          currency: 'USD',
-          event_id: eventId
-        });
-        markFired(ev, channel + tier);
+      trackDual(ev,
+        { content_category: tier, content_name: channel,
+          quality_score: quality, value: val, currency: 'USD' },
+        { content_category: tier, content_name: channel + '_' + tier,
+          quality_score: quality, value: val, currency: 'USD' }
+      );
+      markFired(key);
 
-        // CAPI
-        var userData = { fbp: fbp, client_user_agent: navigator.userAgent };
-        if (fbc) userData.fbc = fbc;
-
-        var payload = JSON.stringify({
-          event_name: ev,
-          event_id: eventId,
-          event_time: eventTime,
-          action_source: 'website',
-          event_source_url: window.location.href,
-          custom_data: {
-            content_name: channel + '_' + tier,
-            content_category: tier,
-            value: val,
-            currency: 'USD',
-            quality_score: quality
-          },
-          user_data: userData
-        });
-
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon('https://mute-sun-1695.wjl-299.workers.dev', payload);
-        } else {
-          fetch('https://mute-sun-1695.wjl-299.workers.dev', {
-            method: 'POST', keepalive: true,
-            headers: { 'Content-Type': 'application/json' },
-            body: payload
-          }).catch(function() {});
-        }
-      }
-
-    }, CONFIG.redirect_confirm_ms);
+    }, 2000);
 
   }, true);
 
