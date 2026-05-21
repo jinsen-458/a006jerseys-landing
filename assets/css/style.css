@@ -207,112 +207,133 @@ body {
 .float-discord { background: #5865F2; }
 .float-svg { width: 22px; height: 22px; flex-shrink: 0; }
 
-/* =============================================== */
-/* PROPORTIONAL SCALE — Tablet & Mobile            */
-/* =============================================== */
-.page-scale {
-  width: 1100px;
-  margin: 0 auto;
-  transform-origin: top left;
-}
+/* =============================================================== */
+/* MOBILE RESPONSIVE — No scale, real adaptive layout              */
+/* =============================================================== */
 
 @media (max-width: 1100px) {
-  body {
-    overflow-x: auto;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 120px;         /* clear the sticky bottom bar */
-  }
-  .page-scale {
-    transform: scale(calc(100vw / 1100));
-    margin-bottom: 0;
-  }
-
+  .page-scale { width: 100%; max-width: 100%; transform: none !important; margin: 0; }
+  body { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 90px; }
   .nav { display: none; }
-  .mobile-toggle { display: flex; }
-
+  .mobile-toggle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; background: rgba(255,255,255,0.06); border: none; cursor: pointer; touch-action: manipulation; }
   .float-contact { display: none; }
 }
 
-/* Un-scale product cards on narrow screens — horizontal swipe */
+/* ── Hero — mobile stack ── */
 @media (max-width: 768px) {
-  .product-grid {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 16px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 4px;
-    padding-right: 20px;
-    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-  }
-  .product-grid::-webkit-scrollbar { display: none; }
-  .product-card {
-    flex: 0 0 280px;
-  }
-
-  /* Minimum readable font sizes inside scaled container */
-  .hero-content p       { font-size: 1.5rem; }
-  .section > .container > p,
-  .subtitle             { font-size: 1.35rem; }
-  .feature-card p,
-  .card-body p          { font-size: 0.95rem; }
-  .contact-text,
-  .info-item span       { font-size: 0.95rem; }
-  .stat span            { font-size: 1rem; }
-  .buyer                { font-size: 0.9rem; }
-
-  /* Font-weight boost for readability in scaled dark mode */
-  .card-link,
-  .notice-lock,
-  .feature-card p,
-  .card-body p,
-  .buyer,
-  .contact-text       { font-weight: 500; }
-  .card-link           { font-weight: 600; }
-  .notice-lock         { font-weight: 600; }
+  .hero { padding: 24px 20px 20px; }
+  .hero .container { display: flex; flex-direction: column; gap: 16px; padding: 0; }
+  .hero-content { width: 100%; order: 2; }
+  .hero-content h1 { font-size: 1.75rem; line-height: 1.25; margin-bottom: 8px; }
+  .hero-content p { font-size: 0.95rem; line-height: 1.55; color: rgba(255,255,255,0.75); margin-bottom: 16px; }
+  .hero-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-btns .btn { flex: 1; min-width: 130px; padding: 13px 16px; font-size: 0.9rem; font-weight: 700; border-radius: 8px; text-align: center; touch-action: manipulation; }
+  .hero-visual { width: 100%; order: 1; min-height: auto; }
+  .hero-visual img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; opacity: 1; }
+  .hero-stats { display: flex; gap: 24px; margin-top: 12px; }
+  .stat strong { font-size: 1.3rem; font-weight: 800; }
+  .stat span { font-size: 0.75rem; }
 }
 
-/* =============================================== */
-/* MOBILE STICKY BOTTOM BAR                        */
-/* =============================================== */
+/* ── Trust Bar ── */
+@media (max-width: 768px) {
+  .trust-bar .container { font-size: 0.78rem; padding: 10px 0; white-space: nowrap; overflow: hidden; gap: 16px; }
+}
+
+/* ── Product Grid — 2 columns ── */
+@media (max-width: 768px) {
+  .product-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    overflow-x: visible !important;
+    padding: 0 16px 4px;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  .product-card { flex: unset !important; width: 100%; border-radius: 10px; }
+  .card-img { height: 160px; }
+  .card-img img { height: 160px; object-fit: cover; object-position: top center; }
+  .card-body { padding: 10px 10px 12px; }
+  .card-body h3 { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
+  .card-body p { font-size: 0.75rem; line-height: 1.45; color: rgba(255,255,255,0.6); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 8px; }
+  .card-link { font-size: 0.78rem; font-weight: 700; }
+}
+
+/* ── Sections ── */
+@media (max-width: 768px) {
+  .section { padding: 36px 0; }
+  .section > .container { padding: 0 16px; }
+  .section-label { font-size: 0.7rem; letter-spacing: 1.5px; }
+  .section h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.25; margin-bottom: 8px; }
+  .section > .container > p,
+  .subtitle { font-size: 0.9rem; color: rgba(255,255,255,0.65); margin-bottom: 20px; }
+  .notice-lock { font-size: 0.88rem; font-weight: 600; line-height: 1.5; padding: 12px 16px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px; }
+}
+
+/* ── Features — 2 columns ── */
+@media (max-width: 768px) {
+  .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .feature-card { padding: 16px 14px; border-radius: 10px; }
+  .icon-box { width: 36px; height: 36px; margin-bottom: 10px; }
+  .icon-box .material-icons { font-size: 22px; }
+  .feature-card h3 { font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
+  .feature-card p { font-size: 0.78rem; font-weight: 500; line-height: 1.5; color: rgba(255,255,255,0.65); }
+}
+
+/* ── Contact ── */
+@media (max-width: 768px) {
+  .contact-text { font-size: 0.88rem; font-weight: 500; }
+  .buyer { font-size: 0.82rem; font-weight: 500; }
+}
+
+/* =============================================================== */
+/* MOBILE STICKY BOTTOM BAR — Conversion Core                      */
+/* =============================================================== */
 .mobile-bar {
   display: none;
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 0; left: 0; right: 0;
   z-index: 9999;
   padding: 10px 16px;
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-  background: rgba(10, 10, 10, 0.95);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6);
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  background: rgba(8, 8, 8, 0.97);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 -4px 30px rgba(0,0,0,0.7);
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  animation: slideUp 0.35s ease-out both;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
 }
 
 .mobile-bar-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 14px 0;
-  border-radius: 8px;
+  gap: 9px;
+  padding: 15px 0;
+  border-radius: 10px;
   color: #fff;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.95rem;
   text-decoration: none;
-  transition: transform .15s;
+  letter-spacing: 0.2px;
+  transition: transform 0.1s ease, filter 0.1s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
-.mobile-bar-btn:active { transform: scale(0.97); }
 
-.mobile-bar-wa     { background: var(--wa); }
-.mobile-bar-discord { background: var(--discord); }
+.mobile-bar-btn:active { transform: scale(0.96); filter: brightness(0.88); }
+
+.mobile-bar-wa     { background: #25D366; box-shadow: 0 0 16px rgba(37,211,102,0.25); }
+.mobile-bar-discord { background: #5865F2; box-shadow: 0 0 16px rgba(88,101,242,0.25); }
 .mobile-bar-icon   { width: 22px; height: 22px; flex-shrink: 0; }
 
 @media (max-width: 768px) {
