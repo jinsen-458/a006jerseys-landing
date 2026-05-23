@@ -84,7 +84,9 @@ body {
 .section > .container > p { color: var(--text-dim); margin-bottom: 36px; }
 
 /* Product Grid */
-.notice-lock { color: var(--accent); font-weight: 700; font-size: 0.95rem; margin-top: -4px; }
+.notice-lock { color: var(--accent); font-weight: 700; font-size: 0.95rem; margin-top: -4px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.notice-wa-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; background: var(--wa); color: #fff; border-radius: 50px; font-weight: 700; text-decoration: none; font-size: 0.85rem; transition: transform .15s; }
+.notice-wa-btn:hover { transform: scale(1.04); }
 .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
 .product-card {
   display: block; background: var(--bg); border: 1px solid var(--border);
