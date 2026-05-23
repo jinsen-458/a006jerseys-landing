@@ -115,4 +115,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
   goTo(0);
   timer = setInterval(next, 4000);
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var expanded = this.getAttribute('aria-expanded') === 'true';
+      var answer = this.nextElementSibling;
+      var span = this.querySelector('span');
+
+      document.querySelectorAll('.faq-q[aria-expanded="true"]').forEach(function(other) {
+        if (other !== btn) {
+          other.setAttribute('aria-expanded', 'false');
+          other.nextElementSibling.hidden = true;
+          var s = other.querySelector('span');
+          if (s) s.textContent = s.textContent.replace(/^−/, '+');
+        }
+      });
+
+      this.setAttribute('aria-expanded', String(!expanded));
+      if (answer) answer.hidden = expanded;
+      if (span) span.textContent = span.textContent.replace(expanded ? /^−/ : /^\+/, expanded ? '+' : '−');
+    });
+  });
 });
