@@ -134,12 +134,14 @@
   }
 
   // WA 链接注入 SID（预填消息带标记，Webhook 日后反查）
-  function injectSid(href) {
+  function injectSid(href, tier) {
     try {
       var u = new URL(href);
       if (!u.hostname.includes('wa.me') && !u.hostname.includes('whatsapp')) return href;
-      var txt = (u.searchParams.get('text') || '').trim();
-      u.searchParams.set('text', txt + (txt ? ' ' : '') + '[SID:' + window._sid + ']');
+      var greeting = tier === 'wholesale'
+        ? 'Hi, I\'m interested in wholesale bulk orders.'
+        : 'Hi, I\'d like to know more about dropshipping.';
+      u.searchParams.set('text', greeting + ' [SID:' + window._sid + ']');
       return u.toString();
     } catch (e) { return href; }
   }
@@ -215,7 +217,7 @@
 
     // ── WA 链接注入 SID ──────────────────────────────────────
     if (channel === 'whatsapp') {
-      var newHref = injectSid(href);
+      var newHref = injectSid(href, tier);
       if (newHref !== href) el.setAttribute('href', newHref);
     }
 
