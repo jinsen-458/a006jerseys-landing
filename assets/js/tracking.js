@@ -3,7 +3,7 @@
 // ============================================================
 
 (function () {
-  var PIXEL_ID = '1796761468352078';
+  var PIXEL_ID = '1249820750329710';
   var CAPI_URL = 'https://mute-sun-1695.wjl-299.workers.dev';
   var DEDUP_WINDOW = 30 * 60 * 1000;
 
