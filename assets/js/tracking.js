@@ -7,6 +7,9 @@
   var CAPI_URL = 'https://mute-sun-1695.wjl-299.workers.dev';
   var DEDUP_WINDOW = 30 * 60 * 1000;
 
+  // FB in-app browser detection
+  var IS_FB_BROWSER = /FBAN|FBAV|FB_IAB|FBIOS|FB4A/.test(navigator.userAgent);
+
   // ── fbq 安全代理（防止像素未加载时报错）────────────────────
   function safeTrack(method, name, params, opts) {
     if (typeof fbq !== 'function') return;
@@ -233,40 +236,56 @@
       markFired('intent_' + channel + tier);
     }
 
-    // ── 跳转检测：visibilitychange ───────────────────────────
-    var jumped = false;
-    function onVis() { if (document.hidden) jumped = true; }
-    document.addEventListener('visibilitychange', onVis, { once: true });
+    // ── 跳转检测：FB内嵌浏览器用延时，普通浏览器用visibilitychange ──
+    if (IS_FB_BROWSER) {
+      setTimeout(function () {
+        var ev  = tier === 'wholesale' ? 'Lead' : 'Contact';
+        var val = tier === 'wholesale' ? 50 : 10;
+        var key = ev + '_' + channel + tier;
 
-    setTimeout(function () {
-      document.removeEventListener('visibilitychange', onVis);
+        if (!canFire(key)) return;
 
-      if (!jumped) {
-        // 跳转失败：只打像素，用 trackCustom ← 修复点④
-        firePixel('RedirectFailed',
-          { channel: channel, tier: tier },
-          genEid(),
-          true
+        trackDual(ev,
+          { content_category: tier, content_name: channel,
+            quality_score: quality, value: val, currency: 'USD' },
+          { content_category: tier, content_name: channel + '_' + tier,
+            quality_score: quality, value: val, currency: 'USD' }
         );
-        return;
-      }
+        markFired(key);
+      }, 3000);
+    } else {
+      var jumped = false;
+      function onVis() { if (document.hidden) jumped = true; }
+      document.addEventListener('visibilitychange', onVis, { once: true });
 
-      // ── 跳转成功：Lead / Contact 双发 ────────────────────
-      var ev  = tier === 'wholesale' ? 'Lead' : 'Contact';
-      var val = tier === 'wholesale' ? 50 : 10;
-      var key = ev + '_' + channel + tier;
+      setTimeout(function () {
+        document.removeEventListener('visibilitychange', onVis);
 
-      if (!canFire(key)) return;
+        if (!jumped) {
+          firePixel('RedirectFailed',
+            { channel: channel, tier: tier },
+            genEid(),
+            true
+          );
+          return;
+        }
 
-      trackDual(ev,
-        { content_category: tier, content_name: channel,
-          quality_score: quality, value: val, currency: 'USD' },
-        { content_category: tier, content_name: channel + '_' + tier,
-          quality_score: quality, value: val, currency: 'USD' }
-      );
-      markFired(key);
+        var ev  = tier === 'wholesale' ? 'Lead' : 'Contact';
+        var val = tier === 'wholesale' ? 50 : 10;
+        var key = ev + '_' + channel + tier;
 
-    }, 2000);
+        if (!canFire(key)) return;
+
+        trackDual(ev,
+          { content_category: tier, content_name: channel,
+            quality_score: quality, value: val, currency: 'USD' },
+          { content_category: tier, content_name: channel + '_' + tier,
+            quality_score: quality, value: val, currency: 'USD' }
+        );
+        markFired(key);
+
+      }, 2000);
+    }
 
   }, true);
 
